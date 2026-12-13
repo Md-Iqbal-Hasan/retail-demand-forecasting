@@ -1,0 +1,15 @@
+# Project-wide configuration (values will be extended in later commits)
+project:
+  name: retail-demand-forecasting
+  random_seed: 42
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  models: models
+  figures: reports/figures
+
+forecast:
+  horizon_days: 28
+  target: units_sold
+  date_column: date
