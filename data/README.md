@@ -63,3 +63,13 @@ problems by default (turn off with `--no-issues`):
 - about 0.1% of `units_sold` missing
 - about 0.1% of `units_sold` multiplied by 8 (spikes)
 - about 0.2% of rows duplicated
+
+## Cleaned file
+
+`scripts/clean_data.py` writes `data/processed/sales_clean.csv`. It has the
+same columns as `sales.csv` plus:
+
+| Column | Description |
+|--------|-------------|
+| units_fixed | 1 if `units_sold` was missing or a spike and was replaced |
+| temperature_filled | 1 if `temperature_c` was missing and was filled |

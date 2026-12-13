@@ -48,13 +48,34 @@ seed and the data issues can be changed from `configs/config.yaml` or with
 command line flags (`--start`, `--end`, `--seed`, `--no-issues`). The columns
 are described in [data/README.md](data/README.md).
 
+## Cleaning the data
+
+```bash
+python scripts/clean_data.py
+```
+
+This reads `data/raw/`, runs the quality checks, cleans the data and writes
+`data/processed/sales_clean.csv`. A before/after summary is saved in
+[reports/data_quality_report.md](reports/data_quality_report.md).
+
+What the cleaning does:
+
+- removes duplicate rows
+- fills missing temperature from the other products of the same store and day
+- replaces missing and spiked `units_sold` values with the interpolated value
+  of the same weekday in the neighbouring weeks (spike = more than 4x the local
+  rolling median)
+
+Changed values are marked with the `units_fixed` and `temperature_filled`
+columns in the cleaned file.
+
 ## Progress
 
 | Step | What | Status |
 |------|------|--------|
 | 1 | Project setup | done |
 | 2 | Data generation | done |
-| 3 | Data loading and validation | pending |
+| 3 | Data loading and validation | done |
 | 4 | Exploratory data analysis | pending |
 | 5 | Feature engineering | pending |
 | 6 | Baselines and evaluation | pending |
