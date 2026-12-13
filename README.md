@@ -69,6 +69,25 @@ What the cleaning does:
 Changed values are marked with the `units_fixed` and `temperature_filled`
 columns in the cleaned file.
 
+## Exploratory analysis
+
+The analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb). The charts are
+also saved in `reports/figures/` and can be recreated with `python scripts/run_eda.py`.
+
+Main findings:
+
+- Sales grow about 10% a year.
+- Friday and Saturday are about 20% above a normal day.
+- Demand rises 25-40% in the six days before Eid and falls to about 60% on Eid itself.
+- Promotions lift demand by 24% (grocery) to 64% (snacks) at a 30% discount, followed
+  by about 5 days of lower sales.
+- Beverages follow temperature and the season, the other categories hardly do.
+- Last week's and last month's sales on the same weekday are the best predictors.
+
+![Daily total units](reports/figures/01_daily_total.png)
+
+![Eid effect](reports/figures/05_eid_effect.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -76,7 +95,7 @@ columns in the cleaned file.
 | 1 | Project setup | done |
 | 2 | Data generation | done |
 | 3 | Data loading and validation | done |
-| 4 | Exploratory data analysis | pending |
+| 4 | Exploratory data analysis | done |
 | 5 | Feature engineering | pending |
 | 6 | Baselines and evaluation | pending |
 | 7 | Statistical models | pending |
