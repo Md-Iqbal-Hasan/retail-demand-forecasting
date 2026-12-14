@@ -204,6 +204,48 @@ Full tables in [reports/ml_results.md](reports/ml_results.md).
 
 ![Most used features](reports/figures/18_feature_importance.png)
 
+## Tuning and model comparison
+
+```bash
+python scripts/tune_models.py --model lightgbm --n-trials 60
+python scripts/tune_models.py --model xgboost --n-trials 30
+python scripts/run_model_comparison.py
+```
+
+LightGBM (60 trials) and XGBoost (30 trials) were tuned with Optuna on four folds
+**before** the evaluation period (2024-03-28 to 2025-01-29, including both Eid
+periods of 2024), so the 2025 folds used for the comparison played no part in
+choosing the settings. The first trial of each search is the default setting.
+The best settings are in [configs/tuned_params.yaml](configs/tuned_params.yaml).
+
+| Model | WAPE | MAE | Bias |
+|-------|-----:|----:|-----:|
+| Ensemble (mean of tuned LightGBM, tuned XGBoost, SARIMAX) | 11.86% | 8.71 | -0.2% |
+| LightGBM, tuned | 11.99% | 8.81 | -0.7% |
+| XGBoost, tuned | 12.00% | 8.81 | -0.7% |
+| LightGBM, default | 12.05% | 8.85 | -0.5% |
+| SARIMAX | 12.40% | 9.11 | +0.7% |
+| Weekday average (best baseline) | 20.11% | 14.78 | -0.4% |
+
+Full comparison of all 15 models, per-fold results and the settings in
+[reports/model_comparison.md](reports/model_comparison.md).
+
+- Tuning helps less than the search suggested. On the tuning folds it lowered
+  the error by 0.47 (LightGBM) and 0.75 points (XGBoost). On the evaluation
+  folds the gain is 0.06 and 0.23 points, which is what to expect when the
+  best of many trials is picked on a few folds.
+- The best single models are within about one point of the roughly 11.0% that
+  random noise in the data allows, so the remaining differences are small.
+- Averaging the tuned LightGBM, tuned XGBoost and SARIMAX gives the lowest error
+  (-0.13 points against the tuned LightGBM) and is better in all 12 folds. The
+  models make somewhat different mistakes, so the average cancels part of them.
+- The 95% intervals in the report come from resampling the 100 series. They
+  show that the ranking of the top models is stable across series, but not how
+  results would change with different random noise, so differences of a tenth
+  of a point should not be over-interpreted.
+
+![All models](reports/figures/20_model_comparison.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -216,7 +258,7 @@ Full tables in [reports/ml_results.md](reports/ml_results.md).
 | 6 | Baselines and evaluation | done |
 | 7 | Statistical models | done |
 | 8 | ML models | done |
-| 9 | Tuning and model comparison | pending |
+| 9 | Tuning and model comparison | done |
 | 10 | Explainability and error analysis | pending |
 | 11 | Forecast pipeline | pending |
 | 12 | Tests and CI | pending |

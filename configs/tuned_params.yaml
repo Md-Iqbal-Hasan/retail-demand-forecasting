@@ -1,0 +1,31 @@
+lightgbm:
+  target: ratio
+  tuning_wape_pct: 12.435
+  default_wape_pct_on_tuning_folds: 12.908
+  trials_finished: 60
+  trials_requested: 60
+  params:
+    num_leaves: 22
+    learning_rate: 0.07043
+    n_estimators: 627
+    min_child_samples: 153
+    subsample: 0.654873
+    colsample_bytree: 0.416217
+    reg_lambda: 0.0033
+    reg_alpha: 0.819891
+xgboost:
+  target: ratio
+  tuning_wape_pct: 12.37
+  default_wape_pct_on_tuning_folds: 13.116
+  trials_finished: 30
+  trials_requested: 30
+  params:
+    max_depth: 3
+    learning_rate: 0.062065
+    n_estimators: 699
+    min_child_weight: 14.992618
+    subsample: 0.710443
+    colsample_bytree: 0.401987
+    reg_lambda: 0.020014
+    reg_alpha: 0.028055
+    gamma: 1.769902

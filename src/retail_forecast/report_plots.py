@@ -75,3 +75,27 @@ def plot_feature_importance(importance: pd.Series, top: int = 15, save_path=None
     ax.set_xlabel("share of total gain (%)")
     ax.set_title("Most used features (LightGBM, average of 12 folds)")
     return _finish(fig, save_path)
+
+
+FAMILY_COLORS = {
+    "Baseline": "#b8b8b8",
+    "Statistical": "#e0a458",
+    "Boosting (default)": "#8fb4d9",
+    "Boosting (tuned)": "#1f4e79",
+    "Ensemble": "#4f9d69",
+}
+
+
+def plot_model_comparison(overall: pd.DataFrame, family: dict, save_path=None):
+    """Horizontal bars of overall WAPE for all models, coloured by model family."""
+    d = overall.sort_values("WAPE", ascending=False)
+    colors = [FAMILY_COLORS[family[m]] for m in d["model"]]
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.barh(d["model"], d["WAPE"], color=colors)
+    for y, v in enumerate(d["WAPE"]):
+        ax.text(v + 0.2, y, f"{v:.1f}", va="center", fontsize=8)
+    ax.set_xlabel("WAPE (%), 12 folds of 2025")
+    ax.set_title("All models, 28-day forecast")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in FAMILY_COLORS.values()]
+    ax.legend(handles, FAMILY_COLORS.keys(), fontsize=8, loc="upper right")
+    return _finish(fig, save_path)

@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from retail_forecast.baselines import BASELINES  # noqa: E402
 from retail_forecast.evaluation import add_segments, make_folds, run_backtest  # noqa: E402
 from retail_forecast.metrics import metrics_table  # noqa: E402
+from retail_forecast.reporting import to_markdown  # noqa: E402
 from retail_forecast.ml_models import make_forecaster  # noqa: E402
 from retail_forecast.report_plots import plot_feature_importance, plot_segment_wape, plot_total_forecast  # noqa: E402
 
@@ -39,15 +40,6 @@ VARIANTS = {
     "xgb_ratio": ("xgboost", "ratio", "XGBoost (ratio target)"),
 }
 STAT_NAMES = {"ets": "ETS (Holt-Winters)", "sarima": "SARIMA", "sarimax": "SARIMAX (promo + Eid)"}
-
-
-def to_markdown(df: pd.DataFrame, digits: int = 1) -> str:
-    cols = list(df.columns)
-    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
-    for _, row in df.iterrows():
-        cells = [f"{v:.{digits}f}" if isinstance(v, float) else str(v) for v in row]
-        lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines)
 
 
 def main():
