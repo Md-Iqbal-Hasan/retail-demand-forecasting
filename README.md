@@ -130,6 +130,38 @@ the later models should gain.
 
 ![Error by type of day](reports/figures/13_baseline_error_by_segment.png)
 
+## Statistical models
+
+```bash
+python scripts/run_statistical_models.py
+```
+
+Three models fitted separately for each of the 100 series, on the log of units
+sold and the last 365 days before the forecast origin, evaluated on the same
+12 folds. Fitting everything takes about 25 minutes on one core. Finished folds
+are cached in `data/processed/cache/`, so the script can be interrupted and
+started again (`--max-minutes` stops it after a set time).
+
+| Model | WAPE | MAE | Bias |
+|-------|-----:|----:|-----:|
+| SARIMAX (promotion and Eid regressors) | 12.4% | 9.1 | +0.7% |
+| SARIMA (1,1,1)(0,1,1,7) | 19.7% | 14.5 | +1.8% |
+| Weekday average (best baseline) | 20.1% | 14.8 | -0.4% |
+| ETS (Holt-Winters, damped trend) | 21.2% | 15.6 | +2.1% |
+
+Full tables in [reports/statistical_results.md](reports/statistical_results.md).
+
+- Plain ETS and SARIMA only roughly match the weekday average. They know the
+  weekly pattern but not about promotions or Eid, and an Eid surge at the end
+  of the history shifts their level for the whole forecast (see the chart).
+- SARIMAX adds the discount, the days after a promotion, the six days before
+  Eid, Eid itself and public holidays as regressors. It cuts the error on
+  promotion days from about 27% to 12% and in the Eid period from about 32% to
+  14%. These inputs are assumed to be known when the forecast is made (the
+  promotion plan and the Eid dates), which is also the case for the later models.
+
+![Statistical models around Eid-ul-Fitr](reports/figures/16_statistical_eid_fold.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -140,7 +172,7 @@ the later models should gain.
 | 4 | Exploratory data analysis | done |
 | 5 | Feature engineering | done |
 | 6 | Baselines and evaluation | done |
-| 7 | Statistical models | pending |
+| 7 | Statistical models | done |
 | 8 | ML models | pending |
 | 9 | Tuning and model comparison | pending |
 | 10 | Explainability and error analysis | pending |
