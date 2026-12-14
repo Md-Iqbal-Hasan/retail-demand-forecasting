@@ -88,6 +88,19 @@ Main findings:
 
 ![Eid effect](reports/figures/05_eid_effect.png)
 
+## Features
+
+```bash
+python scripts/build_features.py
+```
+
+Builds `data/processed/features.csv` with calendar, holiday/Eid, price and
+promotion, sales history and static features (the full list is in
+[data/README.md](data/README.md)). The forecast is made for the next 28 days
+from one cut-off date, so all sales-history features are lagged by at least 28
+days. That keeps a row from ever seeing sales it would not have when the
+forecast is made.
+
 ## Progress
 
 | Step | What | Status |
@@ -96,7 +109,7 @@ Main findings:
 | 2 | Data generation | done |
 | 3 | Data loading and validation | done |
 | 4 | Exploratory data analysis | done |
-| 5 | Feature engineering | pending |
+| 5 | Feature engineering | done |
 | 6 | Baselines and evaluation | pending |
 | 7 | Statistical models | pending |
 | 8 | ML models | pending |

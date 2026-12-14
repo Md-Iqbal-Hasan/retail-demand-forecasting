@@ -17,3 +17,12 @@ forecast:
   horizon_days: 28
   target: units_sold
   date_column: date
+
+features:
+  lags: [28, 35, 42, 49, 56]
+  rolling_windows: [7, 14, 28, 56]
+  holiday_cap_days: 30
+  eid_cap_days: 60
+  promo_cap_days: 30
+  # temperature climatology is fitted on this period only, so 2025 stays unseen
+  climatology_fit_until: "2024-12-31"

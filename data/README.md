@@ -73,3 +73,32 @@ same columns as `sales.csv` plus:
 |--------|-------------|
 | units_fixed | 1 if `units_sold` was missing or a spike and was replaced |
 | temperature_filled | 1 if `temperature_c` was missing and was filled |
+
+## Feature table
+
+`scripts/build_features.py` writes `data/processed/features.csv` (one row per
+store, product and day, 42 model features plus `date`, `units_sold` and the
+raw `temperature_c`).
+
+The forecast is made once for the next 28 days. Because of that, every feature
+built from past sales is shifted by at least 28 days: a row for date d only
+uses sales up to d - 28. The shifts 28, 35, 42, ... all land on the same
+weekday as the target day. The first 83 days of each series have empty history
+features, so 101,300 of the 109,600 rows are complete.
+
+Assumed known in advance: calendar, holidays, Eid dates, planned prices and
+promotions, store and product details. Not known: the actual temperature, so
+`temperature_c` is not a model feature.
+
+| Group | Features |
+|-------|----------|
+| Calendar | `dayofweek`, `is_weekend` (Fri/Sat), `day_of_month`, `is_month_end`, `week_of_year`, `month`, `quarter`, `day_of_year` |
+| Holidays and Eid | `is_holiday`, `days_to_next_holiday`, `days_since_last_holiday` (capped at 30), `days_to_next_eid`, `days_since_last_eid` (capped at 60), `next_eid_is_fitr`, `in_pre_eid_window` (1 to 6 days before Eid), `is_eid_period` (Eid day and the day after) |
+| Price and promotion | `unit_price`, `regular_price` (price before discount), `discount_pct`, `promo_flag`, `promo_run_day` (day number inside the current promotion), `days_since_promo` (0 during a promotion, capped at 30), `discount_pct_lag_h` (discount on the day the lag features refer to) |
+| Sales history | `lag_28`, `lag_35`, `lag_42`, `lag_49`, `lag_56`, `roll_mean_7/14/28/56`, `roll_std_28`, `same_weekday_mean_4` (mean of the last four same-weekday lags), `trend_ratio` (last 28 days against the 28 before) |
+| Climate | `temp_climatology` (average temperature of that store and week of the year, fitted on 2023-2024 only) |
+| Static | `store_id`, `product_id`, `category`, `city`, `store_size`, `base_price` |
+
+Eid dates are only defined for 2023 to 2025 (in `data_generation.py`). They have
+to be extended before dates in 2026 or later are forecast, otherwise
+`days_to_next_eid` shows the cap value for those dates.
