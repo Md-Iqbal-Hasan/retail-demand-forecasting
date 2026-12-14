@@ -101,6 +101,35 @@ from one cut-off date, so all sales-history features are lagged by at least 28
 days. That keeps a row from ever seeing sales it would not have when the
 forecast is made.
 
+## Evaluation
+
+All models are compared with the same rolling-origin cross-validation: 12 folds,
+each one forecasting the next 28 days for all 100 store-product series from
+the sales up to a forecast origin. The test windows are back to back and cover
+2025-01-30 to 2025-12-31 (including both Eid periods). The main metric is WAPE
+(total absolute error divided by total sales), because the series range from
+about 15 to 200 units a day. MAPE, MAE, RMSE and bias are reported as well.
+
+```bash
+python scripts/run_baselines.py
+```
+
+Baseline results (full tables in [reports/baseline_results.md](reports/baseline_results.md)):
+
+| Baseline | WAPE | MAE | Bias |
+|----------|-----:|----:|-----:|
+| Weekday average (4 weeks) | 20.1% | 14.8 | -0.4% |
+| Moving average (28 days) | 21.0% | 15.4 | -0.4% |
+| Seasonal naive (1 week) | 24.6% | 18.1 | +0.3% |
+| Seasonal naive (1 year) | 24.6% | 18.1 | -9.3% |
+| Naive | 26.4% | 19.4 | -6.1% |
+
+The weekday average is the one to beat. It does well on normal days (17.1%)
+but much worse on promotion days (27.7%) and around Eid (32.5%), which is where
+the later models should gain.
+
+![Error by type of day](reports/figures/13_baseline_error_by_segment.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -110,7 +139,7 @@ forecast is made.
 | 3 | Data loading and validation | done |
 | 4 | Exploratory data analysis | done |
 | 5 | Feature engineering | done |
-| 6 | Baselines and evaluation | pending |
+| 6 | Baselines and evaluation | done |
 | 7 | Statistical models | pending |
 | 8 | ML models | pending |
 | 9 | Tuning and model comparison | pending |
