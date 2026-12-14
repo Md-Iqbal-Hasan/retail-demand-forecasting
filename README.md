@@ -162,6 +162,48 @@ Full tables in [reports/statistical_results.md](reports/statistical_results.md).
 
 ![Statistical models around Eid-ul-Fitr](reports/figures/16_statistical_eid_fold.png)
 
+## Machine learning models
+
+```bash
+python scripts/run_ml_models.py
+```
+
+LightGBM and XGBoost trained as one global model on all 100 series with the
+feature table, retrained in every fold (about 10 seconds per fold). Finished
+folds are cached like for the statistical models. Four variants with default
+settings, tuning comes in the next step:
+
+| Model | WAPE | MAE | Bias |
+|-------|-----:|----:|-----:|
+| LightGBM, ratio target | 12.05% | 8.85 | -0.5% |
+| LightGBM, Poisson objective | 12.13% | 8.91 | -1.4% |
+| XGBoost, ratio target | 12.23% | 8.99 | -0.2% |
+| LightGBM, raw target | 12.28% | 9.02 | -1.2% |
+| SARIMAX (best statistical model) | 12.40% | 9.11 | +0.7% |
+| Weekday average (best baseline) | 20.11% | 14.78 | -0.4% |
+
+Full tables in [reports/ml_results.md](reports/ml_results.md).
+
+- The ratio target divides units sold by the 28-day average that was known
+  28 days earlier, predicts the ratio, and multiplies the level back in. It is
+  the best variant, but only by 0.1 to 0.2 points.
+- All boosting models are about 8 points better than the best baseline and
+  about 0.3 to 0.4 points better than SARIMAX. The difference to SARIMAX is
+  small. Most of the gain over the baselines comes from knowing the promotion
+  and Eid dates, which both models get.
+- Sales have random noise (Poisson counts plus a few percent of day-to-day
+  variation). Simulating that noise around the forecast gives a WAPE of about
+  11.0% even for a forecast that is exactly right on average, so the models are
+  already within about one point of what is possible on this data. Large further
+  gains should not be expected from tuning.
+- Errors are similar for 1 to 28 days ahead, as expected from the
+  design (all history features are at least 28 days old).
+- By gain, the most used features are the discount, the weekend flag, the
+  promotion flag, the product and the recent trend. Gain importance favours
+  features with many split points, so this is checked again with SHAP later.
+
+![Most used features](reports/figures/18_feature_importance.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -173,7 +215,7 @@ Full tables in [reports/statistical_results.md](reports/statistical_results.md).
 | 5 | Feature engineering | done |
 | 6 | Baselines and evaluation | done |
 | 7 | Statistical models | done |
-| 8 | ML models | pending |
+| 8 | ML models | done |
 | 9 | Tuning and model comparison | pending |
 | 10 | Explainability and error analysis | pending |
 | 11 | Forecast pipeline | pending |

@@ -65,3 +65,13 @@ def plot_total_forecast(results: pd.DataFrame, fold: int, models: list[str], sav
     ax.legend(fontsize=8)
     fig.autofmt_xdate()
     return _finish(fig, save_path)
+
+
+def plot_feature_importance(importance: pd.Series, top: int = 15, save_path=None):
+    """Horizontal bars of the share of total gain per feature."""
+    top_features = importance.sort_values(ascending=False).head(top).sort_values()
+    fig, ax = plt.subplots(figsize=(8, 5.5))
+    ax.barh(top_features.index, top_features.values * 100, color="#1f4e79")
+    ax.set_xlabel("share of total gain (%)")
+    ax.set_title("Most used features (LightGBM, average of 12 folds)")
+    return _finish(fig, save_path)
