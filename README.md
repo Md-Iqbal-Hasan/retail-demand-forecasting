@@ -200,7 +200,8 @@ Full tables in [reports/ml_results.md](reports/ml_results.md).
   design (all history features are at least 28 days old).
 - By gain, the most used features are the discount, the weekend flag, the
   promotion flag, the product and the recent trend. Gain importance favours
-  features with many split points, so this is checked again with SHAP later.
+  features with many split points, so it is checked again with SHAP in the
+  next section.
 
 ![Most used features](reports/figures/18_feature_importance.png)
 
@@ -246,6 +247,73 @@ Full comparison of all 15 models, per-fold results and the settings in
 
 ![All models](reports/figures/20_model_comparison.png)
 
+## Explaining the model
+
+```bash
+python scripts/run_explainability.py
+```
+
+SHAP values of the tuned LightGBM (ratio target) for all 33,600 forecasts of the
+evaluation folds, each fold explained with the model trained before its forecast
+origin. The values add up exactly to the predictions. Details in
+[reports/explainability.md](reports/explainability.md).
+
+- Price and promotion features carry 30% of the total effect, calendar 29%,
+  sales history 21%, holidays and Eid 10%, store and product 9%, and the
+  temperature climatology only 1%.
+- By mean |SHAP| the top features are the weekend flag (14%), the discount
+  (12%), the weekday (9%), the recent trend (8%) and the promotion flag (6%).
+  The discount is first by gain (21%) but second by SHAP, and `days_since_promo`
+  is fourth by gain but ninth by SHAP, so gain overstated the promotion
+  features a little.
+- The model learned the patterns found in the exploratory analysis: the
+  promotion effect grows with the discount and is smallest for Grocery and
+  largest for Snacks, demand is higher in the six days before Eid and drops on
+  Eid day and the day after, and Friday and Saturday are the strong days.
+- Predictions follow the actual sales closely by discount level (for example
+  Grocery at 30% discount: predicted 1.39 and actual 1.39 times the usual
+  level).
+- SHAP shows what the model uses, not what causes sales.
+
+![What drives the forecasts](reports/figures/22_shap_summary.png)
+
+![Learned effects](reports/figures/24_learned_effects.png)
+
+## Error analysis
+
+```bash
+python scripts/run_error_analysis.py
+```
+
+Tuned LightGBM, 33,600 forecasts, details in
+[reports/error_analysis.md](reports/error_analysis.md). Daily sales are random, so
+part of the error cannot be removed. The report estimates this noise floor by
+simulation (Poisson counts and 8% variation, as in the data generator) and
+shows the excess over it.
+
+- Overall WAPE is 11.99% against an estimated floor of 10.96%, so about one
+  point is left to gain. Bias is -0.65%, and the forecasts are well calibrated
+  in every forecast decile.
+- Error is mostly a matter of size. The smallest quarter of the series has a
+  WAPE of 16.8% (floor 16.3%), the largest quarter 10.5% (floor 9.1%).
+  Products, stores and weekdays differ mainly because of their size.
+- The excess is largest in the Eid period (2.4 points, bias +2.0%) and for the
+  large beverage series (bottled water and cola, about 3 points).
+- Beverage errors follow the weather. The model only knows the average
+  temperature of the season, and for beverages the error rises from -5.8% in
+  weeks that are more than 2 C colder than usual to +6.5% when they are more
+  than 2 C warmer (correlation 0.21, against 0.01 for other categories). Weather
+  forecasts as an input would be the way to reduce this.
+- The two Eid periods of 2025 behave differently: the forecast was 3.5% too low
+  around Eid-ul-Fitr and 8.8% too high around Eid-ul-Adha. The model has seen
+  only two events of each kind before, so the size of the Eid effect is
+  not well established. The largest daily miss of all series together is 3 June
+  2025 (+13.9%).
+- Added up, the errors shrink a lot: 5.6% for a store and product per week, 3.4%
+  for a store per day and 2.3% for all series per day.
+
+![Error by group](reports/figures/26_error_by_group.png)
+
 ## Progress
 
 | Step | What | Status |
@@ -259,7 +327,7 @@ Full comparison of all 15 models, per-fold results and the settings in
 | 7 | Statistical models | done |
 | 8 | ML models | done |
 | 9 | Tuning and model comparison | done |
-| 10 | Explainability and error analysis | pending |
+| 10 | Explainability and error analysis | done |
 | 11 | Forecast pipeline | pending |
 | 12 | Tests and CI | pending |
 | 13 | Final documentation | pending |
