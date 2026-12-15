@@ -116,6 +116,13 @@ def _public_holidays(first_year: int, last_year: int, eid: pd.DataFrame) -> pd.D
     return pd.DatetimeIndex(sorted(set(days)))
 
 
+def public_holiday_flag(dates: pd.DatetimeIndex) -> np.ndarray:
+    """1 on public holidays (fixed holidays, Eid and the day after), for any dates."""
+    dates = pd.DatetimeIndex(dates)
+    holidays = _public_holidays(dates.year.min() - 1, dates.year.max() + 1, _eid_table())
+    return dates.isin(holidays).astype(int)
+
+
 def _days_to_next(dates: np.ndarray, events: np.ndarray, cap: int) -> np.ndarray:
     """Days from each date to the next event (0 if the event is that day)."""
     idx = np.searchsorted(events, dates, side="left")
@@ -137,9 +144,9 @@ def _days_since_last(dates: np.ndarray, events: np.ndarray, cap: int) -> np.ndar
 def add_holiday_features(df: pd.DataFrame, holiday_cap: int = 30, eid_cap: int = 60) -> pd.DataFrame:
     """Distances to the next/last public holiday and Eid.
 
-    Eid dates are only known for 2023-2025 (see data_generation). A distance
-    that points to an Eid outside that range is reported as the cap, so the
-    table must be extended before forecasting dates in 2026 or later.
+    Eid dates are known for 2023-2026 (see data_generation). A distance that
+    points to an Eid after the last known one is reported as the cap, so the
+    table has to be extended before forecasting dates later than 2026.
     """
     df = df.copy()
     eid = _eid_table()

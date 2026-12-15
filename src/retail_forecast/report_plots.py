@@ -99,3 +99,38 @@ def plot_model_comparison(overall: pd.DataFrame, family: dict, save_path=None):
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in FAMILY_COLORS.values()]
     ax.legend(handles, FAMILY_COLORS.keys(), fontsize=8, loc="upper right")
     return _finish(fig, save_path)
+
+
+def plot_forecast(history: pd.DataFrame, forecast: pd.DataFrame, products: pd.DataFrame, actual: pd.DataFrame | None = None, save_path=None):
+    """Total units: the last 12 weeks of history, the forecast, and by category as 7-day averages."""
+    origin = history["date"].max()
+    recent = history[history["date"] > origin - pd.Timedelta(days=84)]
+    total_hist = recent.groupby("date")["units_sold"].sum()
+    total_fc = forecast.groupby("date")["forecast"].sum()
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
+    ax = axes[0]
+    ax.plot(total_hist.index, total_hist.values, color="#1f4e79", label="sales")
+    ax.plot(total_fc.index, total_fc.values, color="#c0504d", lw=2, label="forecast")
+    if actual is not None:
+        total_act = actual.groupby("date")["units_sold"].sum()
+        ax.plot(total_act.index, total_act.values, color="black", lw=1.2, ls="--", label="actual")
+    ax.axvline(origin, color="grey", ls=":", lw=1)
+    ax.set_title("Total units per day (all stores and products)")
+    ax.set_ylabel("units")
+    ax.legend()
+    ax.tick_params(axis="x", rotation=30)
+
+    cat = products[["product_id", "category"]]
+    h = recent.merge(cat, on="product_id").groupby(["date", "category"])["units_sold"].sum().unstack()
+    f = forecast.merge(cat, on="product_id").groupby(["date", "category"])["forecast"].sum().unstack()
+    smooth = pd.concat([h, f]).rolling(7).mean()  # the average runs across the forecast origin
+    for i, c in enumerate(smooth.columns):
+        color = plt.rcParams["axes.prop_cycle"].by_key()["color"][i % 10]
+        axes[1].plot(smooth.index[smooth.index <= origin], smooth.loc[smooth.index <= origin, c], color=color, label=c)
+        axes[1].plot(smooth.index[smooth.index >= origin], smooth.loc[smooth.index >= origin, c], color=color, ls="--")
+    axes[1].axvline(origin, color="grey", ls=":", lw=1)
+    axes[1].set_title("By category, 7-day average (dashed: forecast)")
+    axes[1].legend(fontsize=8)
+    axes[1].tick_params(axis="x", rotation=30)
+    return _finish(fig, save_path)

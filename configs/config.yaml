@@ -23,6 +23,10 @@ evaluation:
   # ending at the last date in the data (2025-01-30 to 2025-12-31 for 12 folds)
   n_folds: 12
 
+pipeline:
+  forecast_dir: forecasts
+  default_model: ensemble   # ensemble, lightgbm, xgboost or sarimax
+
 features:
   lags: [28, 35, 42, 49, 56]
   rolling_windows: [7, 14, 28, 56]

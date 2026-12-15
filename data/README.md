@@ -99,6 +99,7 @@ promotions, store and product details. Not known: the actual temperature, so
 | Climate | `temp_climatology` (average temperature of that store and week of the year, fitted on 2023-2024 only) |
 | Static | `store_id`, `product_id`, `category`, `city`, `store_size`, `base_price` |
 
-Eid dates are only defined for 2023 to 2025 (in `data_generation.py`). They have
-to be extended before dates in 2026 or later are forecast, otherwise
-`days_to_next_eid` shows the cap value for those dates.
+Eid dates are defined for 2023 to 2026 (in `data_generation.py`; the data itself
+ends in 2025 and the 2026 dates are for the forecast). They have to be extended
+before dates after 2026 are forecast, otherwise `days_to_next_eid` shows the cap
+value for those dates.

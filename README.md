@@ -314,6 +314,70 @@ shows the excess over it.
 
 ![Error by group](reports/figures/26_error_by_group.png)
 
+## Forecasting the next 28 days
+
+```bash
+python scripts/generate_data.py      # raw data
+python scripts/clean_data.py         # cleaned sales
+python scripts/train.py              # trains LightGBM and XGBoost, saves them to models/
+python scripts/forecast.py           # forecast for the 28 days after the last sales day
+```
+
+`train.py` builds the features from the cleaned sales and trains the tuned
+LightGBM and XGBoost on all data up to the forecast origin (the last day with
+sales, 2025-12-31). `forecast.py` builds the features for the next 28 days and
+predicts every store and product. The default model is the ensemble (mean of
+LightGBM, XGBoost and SARIMAX, the best model in the comparison); with
+`--model lightgbm` it takes seconds instead of about two minutes, because the
+SARIMAX models are fitted at forecast time.
+
+The result is a CSV in `forecasts/` with the date, store, product, the final
+`forecast` and the forecasts of the separate models. The forecast for
+2026-01-01 to 2026-01-28 is included as an example
+([forecasts/forecast_2026-01-01_to_2026-01-28.csv](forecasts/forecast_2026-01-01_to_2026-01-28.csv)),
+about 7,400 units a day in total.
+
+![Forecast](reports/figures/29_forecast.png)
+
+**Price and promotion plan.** Promotions change demand a lot, so the forecast
+needs the plan for the next 28 days. Give it as a CSV with `date`, `store_id`,
+`product_id` and `discount_pct` (optionally `unit_price`); rows that are not in
+the file mean no promotion. See [examples/promo_plan.csv](examples/promo_plan.csv).
+
+```bash
+python scripts/forecast.py --promo-plan examples/promo_plan.csv
+```
+
+Without a plan, no promotions are assumed and prices stay at the last regular
+price (this is what the example forecast does). As a check, a 20% discount on
+cola in one store for a week raises that series by 43% for the week and lowers
+it by 7% in the days after, and leaves all other series unchanged.
+
+**Checking a past period.** With `--origin 2025-12-03` (after running
+`train.py --origin 2025-12-03`) the script forecasts the following 28 days with
+the real promotion plan of that period and prints the error against the actual
+sales. For that origin the pipeline gives a WAPE of 12.14% with LightGBM, against
+12.06% in the evaluation run; the forecasts correlate at 0.9995. The small
+difference comes from the temperature climatology, which the pipeline fits on all
+history before the origin, and from the Eid change described below.
+
+Things to know:
+
+- The Eid dates of 2026 (Eid-ul-Fitr on 21 March and Eid-ul-Adha on 28 May, as
+  celebrated in Bangladesh) were added, so the features know the next Eid for
+  January 2026. The dates have to be extended again before forecasting beyond
+  2026. Adding them also fixes `next_eid_is_fitr` for the second half of 2025,
+  which had no next Eid to look at before. Re-running the LightGBM backtest with
+  it gives a WAPE of 11.985% against 11.989% before, so the numbers in
+  `reports/` were left as they are.
+- Expected accuracy comes from the backtest: about 12% WAPE for a store and
+  product per day, 5.6% for a store and product per week and 2.3% for the
+  total per day.
+- Weather is not used. Beverage forecasts are less accurate in weeks that are
+  much warmer or colder than usual.
+- The horizon is at most 28 days, because all sales features are lagged by
+  28 days.
+
 ## Progress
 
 | Step | What | Status |
@@ -328,7 +392,7 @@ shows the excess over it.
 | 8 | ML models | done |
 | 9 | Tuning and model comparison | done |
 | 10 | Explainability and error analysis | done |
-| 11 | Forecast pipeline | pending |
+| 11 | Forecast pipeline | done |
 | 12 | Tests and CI | pending |
 | 13 | Final documentation | pending |
 

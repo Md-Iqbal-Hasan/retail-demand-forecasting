@@ -61,8 +61,10 @@ DAY_OF_WEEK_EFFECT = np.array([0.95, 0.92, 0.93, 1.00, 1.22, 1.18, 0.98])
 
 FIXED_HOLIDAYS = [(2, 21), (3, 26), (4, 14), (5, 1), (12, 16), (12, 25)]
 
-EID_UL_FITR = {2023: "2023-04-22", 2024: "2024-04-11", 2025: "2025-03-31"}
-EID_UL_ADHA = {2023: "2023-06-29", 2024: "2024-06-17", 2025: "2025-06-07"}
+# Bangladesh dates. 2026 is not used by the generator (the data ends in 2025);
+# it is there so that the forecast features know the next Eid dates.
+EID_UL_FITR = {2023: "2023-04-22", 2024: "2024-04-11", 2025: "2025-03-31", 2026: "2026-03-21"}
+EID_UL_ADHA = {2023: "2023-06-29", 2024: "2024-06-17", 2025: "2025-06-07", 2026: "2026-05-28"}
 
 
 def get_stores() -> pd.DataFrame:
