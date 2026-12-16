@@ -1,5 +1,7 @@
 # Retail Demand Forecasting
 
+[![CI](https://github.com/Md-Iqbal-Hasan/retail-demand-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/Md-Iqbal-Hasan/retail-demand-forecasting/actions/workflows/ci.yml)
+
 Forecasting daily product demand for a small retail chain. The project starts
 from a generated store x product sales dataset and goes through cleaning, EDA,
 feature engineering, baseline and statistical models, gradient boosting, and a
@@ -20,7 +22,10 @@ retail-demand-forecasting/
   reports/figures/  saved charts
   scripts/          command line scripts
   src/retail_forecast/   project code
-  tests/            unit tests
+  tests/            unit tests (pytest)
+  examples/         example promotion plan
+  forecasts/        forecast output
+  .github/workflows/  CI
 ```
 
 ## Setup
@@ -378,6 +383,40 @@ Things to know:
 - The horizon is at most 28 days, because all sales features are lagged by
   28 days.
 
+## Tests
+
+```bash
+pytest -q          # 100 tests, about 15 to 25 seconds
+ruff check .
+```
+
+The tests use a few months of generated data (273 days, all 100 series), so they
+need no files from `data/`. They cover:
+
+- the data generator (reproducible, Eid and weekend effects, promotion effect)
+- validation and cleaning (every injected spike is found, untouched values stay
+  exactly as they were)
+- the metrics, with values worked out by hand
+- the baselines on a small series where the answer can be counted by hand
+- the backtest: forecasters only get the past, folds are back to back
+- the features: lags point to the right day, Eid and holiday distances on known
+  dates, and a leakage check (all sales from a date on are changed, the features
+  of the next 28 days must not move)
+- the forecast pipeline: with the real plan as input, the features of the
+  forecast window equal the features of the real data exactly; save and load of a
+  model; a promotion plan changes only the rows it names
+- boosting and statistical models, tuning (search space, resuming, default as
+  first trial), SHAP values adding up to the prediction, noise floor and error
+  breakdowns, and the charts
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the
+linter and the tests on Python 3.11 and 3.12 for every push and pull request, and
+then runs the data scripts (generate, clean, features, baselines) from an empty
+`data/` folder. The same steps were run once in a fresh virtual environment
+from `requirements.txt` before the workflow was added. The tests also pass with
+pandas 2.2.3, the lowest version allowed in `requirements.txt` (raised from 2.1,
+because the code uses `groupby.apply(include_groups=False)`).
+
 ## Progress
 
 | Step | What | Status |
@@ -393,7 +432,7 @@ Things to know:
 | 9 | Tuning and model comparison | done |
 | 10 | Explainability and error analysis | done |
 | 11 | Forecast pipeline | done |
-| 12 | Tests and CI | pending |
+| 12 | Tests and CI | done |
 | 13 | Final documentation | pending |
 
 ## Author

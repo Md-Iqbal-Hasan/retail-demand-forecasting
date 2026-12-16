@@ -30,7 +30,6 @@ from retail_forecast.tuning import finished_trials, make_objective, open_study, 
 
 
 def save_best(study, kind, n_target, path):
-    done = [t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE]
     default = study.trials[0].value if study.trials[0].state == optuna.trial.TrialState.COMPLETE else None
     best = study.best_trial
     out = yaml.safe_load(path.read_text()) if path.exists() else {}

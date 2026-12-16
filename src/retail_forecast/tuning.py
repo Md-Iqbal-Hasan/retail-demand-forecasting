@@ -10,7 +10,6 @@ The objective is the WAPE pooled over the folds that are used.
 
 from __future__ import annotations
 
-import numpy as np
 import optuna
 import pandas as pd
 

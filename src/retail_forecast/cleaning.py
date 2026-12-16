@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .validation import KEY, SERIES, detect_spikes
+from .validation import KEY, detect_spikes
 
 
 def clean_sales(df: pd.DataFrame) -> pd.DataFrame:

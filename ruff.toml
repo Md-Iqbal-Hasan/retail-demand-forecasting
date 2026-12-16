@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[lint]
+# pycodestyle errors, pyflakes and warnings; line length is not enforced
+select = ["E", "F", "W"]
+ignore = ["E501"]
